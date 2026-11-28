@@ -1,5 +1,10 @@
 # Lab 2: Attach an Application Load Balancer to an EC2 Auto Scaling Group
 
+**Name:** Neth Tithyarita  
+**Student ID:** e20221538  
+**Course:** Cloud Computing  
+**Region:** US East (N. Virginia) — `us-east-1`
+
 ## 1. Overview
 
 This lab demonstrates how to configure an **Application Load Balancer (ALB)** with an **EC2 Auto Scaling Group (ASG)** on Amazon Web Services (AWS).
