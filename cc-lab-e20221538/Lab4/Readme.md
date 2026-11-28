@@ -2,14 +2,10 @@
 
 ## 1. Student Information
 
-| Item | Details |
-|---|---|
-| Student Name | Neth Tithyarita |
-| Student ID | e20221538 |
-| Course | Cloud Computing |
-| Lab | Lab 4 – Amazon VPC |
-| AWS Region | US East (N. Virginia) – `us-east-1` |
-| AWS Environment | AWS Academy Learner Lab |
+**Name:** Neth Tithyarita  
+**Student ID:** e20221538  
+**Course:** Cloud Computing  
+**Region:** US East (N. Virginia) — `us-east-1`
 
 ---
 
@@ -77,7 +73,7 @@ Created a VPC named `lab4-vpc` with the IPv4 CIDR block `10.0.0.0/24`.
 
 **Screenshot:**
 
-![VPC Creation](images/01-vpc.png)
+![VPC Creation](images/01-vpc.jpg)
 
 ### Task 2 — Create an Internet Gateway
 
@@ -85,7 +81,7 @@ Created an Internet Gateway named `lab4-internet-gateway` and attached it to `la
 
 **Screenshot:**
 
-![Internet Gateway](images/02-internet-gateway.png)
+![Internet Gateway](images/02-internet-gateway.jpg)
 
 ### Task 3 — Create a Public Subnet
 
@@ -96,7 +92,7 @@ Created `lab4-public-subnet` inside `lab4-vpc`.
 
 **Screenshot:**
 
-![Public Subnet](images/03-public-subnet.png)
+![Public Subnet](images/03-public-subnet.jpg)
 
 ### Task 4 — Configure the Public Route Table
 
@@ -109,7 +105,7 @@ Associated the route table with `lab4-public-subnet`.
 
 **Screenshot:**
 
-![Public Route Table](images/04-public-route-table.png)
+![Public Route Table](images/04-public-route-table.jpg)
 
 ### Task 5 — Launch a Public EC2 Instance
 
@@ -125,7 +121,7 @@ Configuration:
 
 **Screenshot:**
 
-![Public EC2 Instance](images/05-ec2-public.png)
+![Public EC2 Instance](images/05-ec2-public.jpg)
 
 ### Task 6 — Test Public Internet Connectivity
 
@@ -139,7 +135,7 @@ The command was executed on `lab4-ec2-01` to verify internet connectivity.
 
 **Screenshot:**
 
-![Public Internet Test](images/06-test-public.png)
+![Public Internet Test](images/06-test-public.jpg)
 
 ### Task 7 — Create a Private Subnet
 
@@ -150,7 +146,7 @@ Created `lab4-private-subnet` inside `lab4-vpc`.
 
 **Screenshot:**
 
-![Private Subnet](images/07-private-subnet.png)
+![Private Subnet](images/07-private-subnet.jpg)
 
 ### Task 8 — Create a NAT Gateway
 
@@ -160,7 +156,7 @@ Allocated an Elastic IP address for the NAT Gateway.
 
 **Screenshot:**
 
-![NAT Gateway](images/08-nat-gateway.png)
+![NAT Gateway](images/08-nat-gateway.jpg)
 
 ### Task 9 — Configure the Private Route Table
 
@@ -175,7 +171,7 @@ This allows resources in the private subnet to access the internet through the N
 
 **Screenshot:**
 
-![Private Route Table](images/09-private-route-table.png)
+![Private Route Table](images/09-private-route-table.jpg)
 
 ### Task 10 — Launch a Private EC2 Instance
 
@@ -191,7 +187,7 @@ Configuration:
 
 **Screenshot:**
 
-![Private EC2 Instance](images/10-ec2-private.png)
+![Private EC2 Instance](images/10-ec2-private.jpg)
 
 ### Task 11 — Test Private Internet Connectivity
 
@@ -205,7 +201,7 @@ The command was executed on `lab4-ec2-02` to verify that the private instance co
 
 **Screenshot:**
 
-![Private Internet Test](images/11-test-private.png)
+![Private Internet Test](images/11-test-private.jpg)
 
 ### Task 12 — Clean Up AWS Resources
 

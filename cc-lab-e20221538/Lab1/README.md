@@ -1,5 +1,10 @@
 # Lab 1: Amazon EC2 (Hands-on)
 
+**Name:** Neth Tithyarita  
+**Student ID:** e20221538  
+**Course:** Cloud Computing  
+**Region:** US East (N. Virginia) — `us-east-1`
+
 ## 1. Overview
 
 This lab introduces Amazon Elastic Compute Cloud (Amazon EC2), an AWS service that provides virtual servers in the cloud.
@@ -42,6 +47,10 @@ Configured inbound rules:
 
 The security group allows SSH connections for server administration and HTTP requests for accessing the website.
 
+**Screenshot:**
+
+![EC2 Security Group](images/01-security-group.jpg)
+
 ### Step 2: Create a Key Pair
 
 Created a key pair named `aws-bootstrap-key-pair`.
@@ -50,6 +59,10 @@ Created a key pair named `aws-bootstrap-key-pair`.
 - Private key format: `.pem`
 
 The downloaded private key is used to authenticate and securely connect to the EC2 instance through SSH.
+
+**Screenshot:**
+
+![EC2 Key Pair](images/02-key-pair.jpg)
 
 ### Step 3: Launch an EC2 Instance
 
@@ -62,6 +75,10 @@ Configuration:
 - Security group: `aws-bootstrap-security-group`
 - Key pair: `aws-bootstrap-key-pair`
 
+**Screenshot:**
+
+![EC2 Instance Details](images/03-instance-details.jpg)
+
 ### Step 4: Configure User Data
 
 Used the User Data script to automatically install and configure the Apache web server when the EC2 instance starts.
@@ -72,11 +89,19 @@ The web page displays:
 
 `Hello World from Educative (hostname)`
 
+**Screenshot:**
+
+![EC2 Web Server Test](images/04-browser-test.jpg)
+
 ### Step 5: Connect to the EC2 Instance
 
 Connected to the EC2 instance using SSH and the downloaded private key.
 
 After connecting, checked the server configuration and Apache web server status.
+
+**Screenshot:**
+
+![SSH Connection](images/05-ssh-connection.jpg)
 
 ### Step 6: Test the Web Server
 
@@ -97,11 +122,19 @@ Required configuration:
 - Storage: 10 GiB
 - Security group: Allows SSH (port 22) and HTTP (port 80).
 
+**Screenshot:**
+
+![Challenge EC2 Instance](images/06-challenge-launch.jpg)
+
 ### Step 2: Install and Configure the Web Server
 
 Connected to the EC2 instance and installed an Apache or Nginx web server.
 
 Configured the web server to start and serve a custom HTML page.
+
+**Screenshot:**
+
+![Challenge Security Group](images/07-challenge-security-group.jpg)
 
 ### Step 3: Create the Challenge Web Page
 
@@ -109,11 +142,21 @@ Created an HTML page containing the required message:
 
 `Welcome to the EC2 Challenge`
 
+**Screenshot:**
+
+![Challenge Instance](images/08-challenge-instance.jpg)
+
 ### Step 4: Test the Challenge
 
 Opened the instance's public IPv4 address in a web browser using HTTP.
 
 Verified that the page displayed the required challenge message.
+
+**Screenshot:**
+
+![Challenge Terminal Configuration](images/09-challenge-terminal.jpg)
+
+![Challenge Browser Result](images/10-challenge-browser.jpg)
 
 ## 6. Expected Results
 
@@ -133,9 +176,9 @@ Screenshots documenting the Guided Walkthrough and EC2 Challenge are stored in t
 
 The screenshot files follow the required naming sequence, from:
 
-- `01-security-group.png`
+- `01-security-group.jpg`
 - `...`
-- `10-challenge-browser.png`
+- `10-challenge-browser.jpg`
 
 ## 8. Conclusion
 
