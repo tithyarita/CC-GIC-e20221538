@@ -230,7 +230,63 @@ After completing the lab:
 - The Auto Scaling Group maintains the desired number of instances.
 - When an instance becomes unhealthy, Auto Scaling can launch a replacement instance.
 
-## 7. Conclusion
+## 7. Questions and Answers
+
+### 1. Why does the page show a different host name when you refresh it?
+
+The page includes the hostname of the EC2 instance that answered the request. The Application Load Balancer forwards each request to a healthy target in its Target Group. When I refreshed the page, the ALB could send the next request to a different EC2 instance, whose hostname was different. This demonstrates that requests are being distributed across the instances; it does not mean that one instance changed its hostname.
+
+### 2. After you stopped `httpd`, the instance was still *running* in EC2, but the target group marked it *unhealthy*. What did the health check test, and why did the instance fail it?
+
+EC2's **running** state indicates that the virtual machine is powered on; it does not confirm that the web application is working.
+
+The Target Group health check sent an HTTP request to the configured path `/` on port 80 and expected an HTTP `200` response. After `httpd` was stopped, the instance could no longer serve the page on port 80. The health check received no successful response, so the Target Group marked the instance unhealthy.
+
+### 3. Who replaced the failed instance: the load balancer, the target group, or the Auto Scaling group? Explain the role of each one.
+
+The **Auto Scaling group** replaced the failed instance. The services have different responsibilities:
+
+- The **Application Load Balancer** accepts client requests and forwards them to healthy registered targets.
+- The **Target Group** registers the EC2 instances and runs health checks to report whether each target is healthy.
+- The **Auto Scaling group** uses health status (the group was configured with ELB health checks) to identify an unhealthy instance and launch a replacement to maintain capacity.
+
+The load balancer and Target Group identify and route around the unhealthy target; they do not launch replacement EC2 instances.
+
+### 4. With desired 2, minimum 2 and maximum 3, how many instances run normally? In what situation could there be 3?
+
+Normally, the Auto Scaling group runs **2 instances**, matching its desired capacity. The minimum of 2 prevents it from scaling below two, and the maximum of 3 caps its capacity.
+
+It could run **3 instances** if a scaling policy increases desired capacity in response to demand, up to the maximum of 3. A replacement operation may also temporarily have an additional instance during recovery, depending on how the Auto Scaling group performs the replacement and its capacity settings.
+
+### 5. The instances' security group allows HTTP from anywhere. How could you change it so that the instances accept HTTP **only** from the load balancer?
+
+Keep the load balancer security group's inbound HTTP rule on TCP port 80 from the intended client range (in this lab, `0.0.0.0/0`). In the EC2 instances' security group, remove the inbound HTTP rule that allows `0.0.0.0/0` and add a rule for TCP port 80 whose **source is the load balancer's security group ID** (`LoadBalancerSecurityGroup`).
+
+This security-group reference allows HTTP from network interfaces associated with the load balancer's security group, rather than directly from arbitrary internet clients. Keep any other required rules, such as SSH, separately restricted to trusted sources or remove them if not needed.
+
+---
+
+## 8. Problems and How I Solved Them
+
+### Problem 1 — The hostname stayed the same after refreshing the page
+
+**Solution:** I refreshed the ALB DNS endpoint several times and confirmed that multiple targets were healthy and registered in the Target Group. The ALB can choose a healthy target for each request, but repeated requests are not guaranteed to alternate between instances.
+
+### Problem 2 — The target was unhealthy even though the EC2 instance was running
+
+**Solution:** I checked the Target Group health-check path, protocol, port, and expected success code. I also verified that Apache (`httpd`) was running and listening on port 80, and that the instance security group allowed HTTP from the ALB security group.
+
+### Problem 3 — No replacement instance appeared after the target became unhealthy
+
+**Solution:** I verified that the Target Group was attached to the Auto Scaling group, the Auto Scaling group used ELB health checks, and its minimum and desired capacities were set as intended. I also checked the Auto Scaling activity history for launch failures or capacity limits.
+
+### Problem 4 — The ALB could not connect to the EC2 instances
+
+**Solution:** I confirmed that the ALB security group allowed inbound HTTP from clients and that the instance security group allowed inbound HTTP from the ALB security group. I also checked that the instances were registered in the correct Target Group and that Apache was serving the health-check path.
+
+---
+
+## 9. Conclusion
 
 In this lab, I learned how to configure an Application Load Balancer and an EC2 Auto Scaling Group using AWS.
 
