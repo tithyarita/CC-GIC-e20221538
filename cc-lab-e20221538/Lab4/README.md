@@ -235,7 +235,90 @@ Both EC2 instances use AWS Systems Manager to execute commands and verify intern
 
 ---
 
-## 6. Conclusion
+## 6. Questions and Answers
+
+### 1. The VPC is `10.0.0.0/24` and the subnets are `10.0.0.0/25` and `10.0.0.128/25`. How many IP addresses does each block contain, and why do the two subnets not overlap?
+
+The CIDR `/24` block contains `2^(32-24) = 2^8 = 256` IP addresses. It covers `10.0.0.0` through `10.0.0.255`.
+
+Each `/25` subnet contains `2^(32-25) = 2^7 = 128` IP addresses:
+
+| Block | Address range | Total addresses |
+|---|---|---:|
+| VPC `10.0.0.0/24` | `10.0.0.0`-`10.0.0.255` | 256 |
+| Public subnet `10.0.0.0/25` | `10.0.0.0`-`10.0.0.127` | 128 |
+| Private subnet `10.0.0.128/25` | `10.0.0.128`-`10.0.0.255` | 128 |
+
+The two subnets do not overlap because they divide the VPC address space into two different halves. The public subnet owns the first 128 addresses, while the private subnet owns the final 128 addresses.
+
+AWS reserves five IP addresses in every subnet for networking purposes. Therefore, each `/25` subnet has 123 usable addresses. The VPC block contains 256 total addresses, with five addresses reserved in each subnet for a combined 246 usable addresses across these two subnets.
+
+### 2. Both subnets are in the same VPC. What exactly makes `lab4-public-subnet` public and `lab4-private-subnet` private?
+
+Subnet names alone do not determine public or private behavior. The route tables and IP addressing determine the network behavior:
+
+- `lab4-public-subnet` is associated with a route table containing `0.0.0.0/0 -> Internet Gateway`. An EC2 instance in this subnet can receive a public IP address and communicate with the internet through the Internet Gateway.
+- `lab4-private-subnet` does not use a route directly to the Internet Gateway. Its default route is `0.0.0.0/0 -> NAT Gateway`. Instances have private IP addresses and can initiate outbound internet connections, but are not directly reachable from the internet.
+
+Both subnets remain inside `10.0.0.0/24`, so they can communicate with one another through local VPC routing.
+
+### 3. Why is the NAT gateway placed in the **public** subnet and not in the private one?
+
+The NAT Gateway requires a route to the Internet Gateway and must have an Elastic IP address. The public subnet provides those properties:
+
+1. The NAT Gateway is placed in `lab4-public-subnet`.
+2. The public subnet route table sends `0.0.0.0/0` traffic to the Internet Gateway.
+3. Resources in `lab4-private-subnet` send internet-bound traffic to the NAT Gateway.
+4. The NAT Gateway replaces the private source IP address with its public Elastic IP address and forwards the traffic to the internet.
+
+A NAT Gateway could not provide private-subnet internet access if it were placed behind a private route. It must have connectivity to a route that reaches the Internet Gateway.
+
+### 4. `lab4-ec2-02` has no public IP address. Can someone on the internet open a connection to it? Can it download updates? Explain both answers.
+
+Someone on the internet cannot directly open a connection to `lab4-ec2-02` because the instance has only a private IP address and no public IP or Elastic IP address. The Internet Gateway does not have a route to initiate a connection to the private subnet. Security groups may allow traffic, but they cannot compensate for a missing public route and public IP address.
+
+The private instance can download updates because outbound traffic works in one direction. It sends traffic from its private IP address to the NAT Gateway. The NAT Gateway translates the address to its public Elastic IP address and forwards the request to the internet. Return traffic is tracked by NAT and sent back to the private instance.
+
+The lab verified this behavior with `sudo yum update -y`.
+
+### 5. You tested internet access with Systems Manager instead of SSH. Why did the instances need `LabInstanceProfile` for this?
+
+AWS Systems Manager must communicate with the SSM Agent installed on each EC2 instance. The instance profile supplies temporary IAM credentials to the agent.
+
+`LabInstanceProfile` allows the EC2 instances to call AWS Systems Manager APIs and communicate with the Systems Manager service. It does not provide public internet access by itself.
+
+The required conditions were:
+
+- An EC2 instance profile that grants the AWS-managed SSM permissions.
+- The SSM Agent running on the instance.
+- Network connectivity to Systems Manager endpoints.
+- The instance registered and managed by AWS Systems Manager.
+
+For `lab4-ec2-02`, network traffic to Systems Manager endpoints is enabled by the private subnet's NAT Gateway route. This avoids the need for SSH access or an inbound public IP address.
+
+---
+
+## 7. Problems and How I Solved Them
+
+### Problem 1 — The public EC2 instance could not access the internet
+
+**Solution:** I checked that `lab4-public-subnet` was associated with a route table containing `0.0.0.0/0 -> lab4-internet-gateway`. I also verified that the Internet Gateway was attached to `lab4-vpc` and that the instance had a public IP address.
+
+### Problem 2 — The private EC2 instance could not download updates
+
+**Solution:** I verified that `lab4-private-subnet` was associated with `lab4-custom-route-table`. I confirmed that the route table contained `0.0.0.0/0 -> lab4-nat-gateway`, the NAT Gateway was in the public subnet, and the NAT Gateway's Elastic IP address was active.
+
+### Problem 3 — Systems Manager could not communicate with an instance
+
+**Solution:** I checked that each EC2 instance used `LabInstanceProfile`, the SSM Agent was running, and the instance appeared in AWS Systems Manager Fleet Manager or Run Command. I also confirmed that the subnet routing allowed access to Systems Manager endpoints.
+
+### Problem 4 — The private instance unexpectedly had a public IP address
+
+**Solution:** I verified the private subnet's public-IP auto-assignment setting and launched `lab4-ec2-02` with public IPv4 assignment disabled. The private subnet should not assign public IP addresses to resources.
+
+---
+
+## 8. Conclusion
 
 In this lab, I learned how to create and configure an Amazon VPC with public and private subnets. I also learned how to attach an Internet Gateway, configure route tables, and create a NAT Gateway.
 
