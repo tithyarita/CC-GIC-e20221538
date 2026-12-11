@@ -154,7 +154,69 @@ This demonstrated that multiple EC2 instances can access the same shared file sy
 
 ---
 
-## 6. Conclusion
+## 6. Questions and Answers
+
+### 1. After you turned on static website hosting, the endpoint first answered **403 Forbidden**. Why, and what changed after you added the bucket policy?
+
+Amazon S3 Block Public Access was still preventing the objects from being read anonymously. The default bucket policy did not allow the website endpoint to perform `s3:GetObject` for visitors. Static website hosting enabled the endpoint, but it did not automatically make the objects public.
+
+After I added a bucket policy that allowed the `s3:GetObject` action to `Principal: "*"`, anonymous visitors were authorized to read the objects. The website endpoint could then retrieve `index.html` and `error.html`, so the `403 Forbidden` response changed to the expected website response.
+
+Both static website hosting and the bucket policy must be configured correctly. Block Public Access settings must also permit the required public access.
+
+### 2. `testfile.txt` was still there after you moved **Backup Volume** to `instance-2`. What would have happened to a file saved on `instance-1`'s **root** volume after terminating `instance-1`?
+
+The `testfile.txt` file remained available because it was saved on the separate `Backup Volume`, an EBS volume that can persist independently of an EC2 instance. Unmounting and detaching the volume did not delete its data.
+
+A file on `instance-1`'s root EBS volume would normally be deleted after terminating the instance when the root volume's **Delete on Termination** setting is enabled. This is the default setting for many EC2 root volumes. If Delete on Termination were disabled, the root volume and its file would remain as an unattached EBS volume after the instance was terminated.
+
+The result depends on the root volume's Delete on Termination setting and whether a separate volume was used for the data.
+
+### 3. Why did you run `mkfs` on `instance-1` but not on `instance-2`?
+
+I ran `mkfs.ext4` on `instance-1` because the new EBS volume was blank and needed to be formatted with a file system before it could be mounted and used as a directory.
+
+I did not run `mkfs` on `instance-2` because the same volume already contained an ext4 file system and `testfile.txt`. Formatting it again on `instance-2` would destroy the existing file-system information and its data. After the volume was attached to `instance-2`, only a mount operation was needed.
+
+### 4. Why could `instance-1` and `instance-3` use the EFS file system at the same time, when an EBS volume had to be detached first? Why did they have to be in the subnets of the mount targets?
+
+EFS is a managed network file system that is designed for multiple EC2 instances to mount and use it at the same time. The instances accessed the same EFS storage through separate network mount targets.
+
+A standard EBS volume is block storage that is typically attached to only one EC2 instance at a time. If the same EBS volume remained attached to `instance-1`, it could not be attached to `instance-2` without first being detached and unmounted. This prevented concurrent filesystem operations that could damage the file system.
+
+`instance-1` and `instance-3` had to be in the Availability Zones or subnets associated with EFS mount targets. An EFS mount target is a network endpoint in a specific subnet. The instance uses a mount target in or reachable from its subnet, so the EC2 security groups and subnet routing must allow NFS traffic on TCP port 2049.
+
+### 5. For each need, choose S3, EBS or EFS and give one reason:
+
+| Need | Storage | Reason |
+|---|---|---|
+| (a) A website's images | Amazon S3 | S3 stores objects and can serve static files through a website endpoint or a CDN-backed object URL. |
+| (b) The disk of a database server | Amazon EBS | EBS provides persistent block storage that an EC2 database server can format and access like a local disk. |
+| (c) A folder shared by several web servers | Amazon EFS | EFS provides a network file system that multiple EC2 instances can mount and use concurrently. |
+
+---
+
+## 7. Problems and How I Solved Them
+
+### Problem 1 — The S3 website returned 403 Forbidden
+
+**Solution:** I enabled static website hosting and added a bucket policy permitting `s3:GetObject` to public principals. I also verified that S3 Block Public Access settings allowed the bucket policy. This changed the endpoint from a denied request to a successfully displayed website.
+
+### Problem 2 — The EBS volume was not visible after attachment
+
+**Solution:** I used `lsblk` to identify the new block device. I then formatted only the blank volume with `mkfs`, created a mount directory, and mounted the device using `/mnt/my-ebs-volume`.
+
+### Problem 3 — The EBS test file disappeared or was unavailable after moving the volume
+
+**Solution:** I unmounted the volume before detaching it from `instance-1`. I attached it to `instance-2`, remounted it, and read `testfile.txt`. This preserved the ext4 file system and verified that EBS data persists independently of the EC2 instance.
+
+### Problem 4 — An EC2 instance could not mount EFS
+
+**Solution:** I verified that Amazon EFS utilities were installed, a mount target existed in the correct Availability Zone, and the security group allowed inbound TCP port 2049 for NFS traffic. I also verified that the EC2 instance and mount target were reachable through the selected subnet.
+
+---
+
+## 8. Conclusion
 
 In this lab, I learned how to use three AWS storage services.
 
@@ -168,6 +230,6 @@ The experiment demonstrated the differences between object storage, block storag
 
 ---
 
-## 7. Cleanup
+## 9. Cleanup
 
 After taking all required screenshots, I deleted the lab resources, including the EC2 instances, EBS volume, EFS file system, security groups, and S3 bucket.
