@@ -180,7 +180,78 @@ The implementation was considered successful because:
 
 ---
 
-## 8. Cleanup
+## 8. Questions and Answers
+
+### 1. Describe, step by step, what happens from the moment you click **Upload** until the log line appears in CloudWatch. Name each AWS service involved.
+
+1. In the AWS Management Console, the user uploads a file to the S3 bucket.
+2. **Amazon S3** receives the file and creates an object at the bucket's root.
+3. S3 generates a `s3:ObjectCreated:Put` event for the new object.
+4. The S3 bucket event notification invokes the **AWS Lambda** function `educative-lambda-function`.
+5. **AWS Lambda** receives the event and reads the bucket name and object key from `event['Records'][0]['s3']`.
+6. Lambda uses the temporary credentials of the **AWS IAM** execution role `LabRole`.
+7. The function extracts the file extension, for example `.pdf` becomes `pdf`.
+8. Lambda uses `s3.copy_object` to copy the file to a key such as `pdf/document.pdf`.
+9. Lambda uses `s3.delete_object` to remove the original object at the root.
+10. Lambda lists the objects in the bucket and counts the files in each extension folder.
+11. The function uses `print()` to send messages such as `We have 1 pdf file(s).`
+12. **Amazon CloudWatch Logs** receives the Lambda output and stores it in the function's log group.
+
+The main AWS services involved are Amazon S3, AWS Lambda, AWS IAM, and Amazon CloudWatch Logs.
+
+### 2. Why was the trigger limited to **PUT** events? What would happen with **All object create events**?
+
+The trigger was limited to **PUT** events because the function should react when a user uploads a new file to the bucket. A console upload creates a `s3:ObjectCreated:Put` event.
+
+**All object create events** includes PUT, POST, copy, and completed multipart upload events. If the Lambda function is invoked for objects it creates with `copy_object`, the copied object could trigger the function again. In this function, an object already moved into a folder might be copied to the same extension folder and then deleted by the original-key operation. The extra invocations could therefore process the same objects repeatedly and cause lost files or unnecessary Lambda executions.
+
+The PUT-only trigger helps limit the workflow to external uploads and prevents the function's own organization operations from triggering it.
+
+### 3. The function uses `LabRole`. Which two permissions does this role need for the function to work?
+
+The `LabRole` needs:
+
+1. **S3 read, copy, list, and delete permissions** for the target bucket. In practice, the function requires `s3:CopyObject`, `s3:DeleteObject`, `s3:GetObject`, and `s3:ListBucket`. The exact AWS IAM permissions and bucket resource settings must allow the function to copy and delete objects and list the bucket.
+2. **CloudWatch Logs permissions** to create log groups and streams and write log events. These permissions commonly include `logs:CreateLogGroup`, `logs:CreateLogStream`, and `logs:PutLogEvents`.
+
+When a Lambda function is invoked, AWS IAM provides credentials for `LabRole`, and the function is denied if one of these permissions is missing.
+
+### 4. You never started or stopped a server in this lab. Who runs your code, and what do you pay for?
+
+**AWS Lambda runs the code on AWS-managed compute resources.** There is no EC2 server or Lambda server that the user needs to start or stop. Lambda automatically creates an execution environment, runs the function when an S3 event is received, and removes or reuses the environment according to AWS behavior.
+
+You pay for:
+
+- The number of Lambda requests or invocations.
+- Lambda execution time, measured in milliseconds and billed using allocated memory with a GB-second calculation.
+- CloudWatch Logs ingestion and retained log storage, when applicable.
+- S3 storage and selected requests or data transfer, if the account exceeds the included usage.
+
+This lab can remain within AWS free-tier allowances if usage stays within the applicable limits.
+
+---
+
+## 9. Problems and How I Solved Them
+
+### Problem 1 — The Lambda function was not invoked after upload
+
+**Solution:** I opened the S3 bucket's **Properties** tab and verified that the `educative-lambda-function` trigger was configured for `s3:ObjectCreated:Put`. I also verified that the function was deployed in the same AWS Region.
+
+### Problem 2 — The file was not organized into the correct folder
+
+**Solution:** I verified that the uploaded filename included an extension. The function uses `os.path.splitext(s3_key)[1][1:].lower()` to obtain the extension, so `photo.PNG` produces the folder `png`.
+
+### Problem 3 — The function could not copy or delete objects
+
+**Solution:** I checked that Lambda was using `LabRole` and confirmed that the role allowed S3 access to the bucket. The role must permit listing the bucket and copying, reading, and deleting objects.
+
+### Problem 4 — The file counts did not appear in CloudWatch
+
+**Solution:** I opened the Lambda function's **Monitor** tab and selected **View logs in CloudWatch**. I then checked the latest log stream and verified that the test invocation had produced `START`, log-message, `END`, and `REPORT` entries.
+
+---
+
+## 10. Cleanup
 
 To avoid unnecessary AWS charges and remove the lab resources:
 
@@ -194,7 +265,7 @@ The existing `LabRole` and AWS Academy learner environment resources should only
 
 ---
 
-## 9. Conclusion
+## 11. Conclusion
 
 This lab demonstrated an event-driven serverless architecture using Amazon S3 and AWS Lambda. Uploading an object to S3 triggered the Lambda function through an S3 event notification. The function organized the object by file extension and provided processing information through Amazon CloudWatch Logs.
 
