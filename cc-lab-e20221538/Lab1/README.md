@@ -180,7 +180,57 @@ The screenshot files follow the required naming sequence, from:
 - `...`
 - `10-challenge-browser.jpg`
 
-## 8. Conclusion
+## 8. Questions and Answers
+
+### 1. Your security group has an SSH rule and an HTTP rule. What does each one let you do? What would stop working if you deleted the HTTP rule?
+
+- **SSH (TCP port 22)** allows an SSH client with the matching private key to connect to the Linux instance for command-line administration. In this lab, the rule allows connections from anywhere; for better security, SSH should be limited to a trusted IP address or network.
+- **HTTP (TCP port 80)** allows web browsers to send unencrypted web requests to the instance's web server.
+
+If the HTTP rule were deleted, the web server could still be running and SSH access could still work, but browsers could not reach the website through the instance's public IP address on port 80. The security group would block that inbound traffic.
+
+### 2. In Part 1.1 you never logged in to install the web server. What installed it, and when did it run?
+
+The EC2 **User Data** script installed Apache (`httpd`). EC2's cloud-init service runs the user-data script during the instance's initial boot, after launch. The script installs Apache, starts it, enables it to start after reboots, and writes the HTML page. SSH was not required for this initial setup.
+
+### 3. Why does the web page open with `http://` but not with `https://`?
+
+The web server and security group were configured for HTTP on port 80, but the lab did not configure HTTPS on port 443. HTTPS requires a TLS certificate and a web-server HTTPS listener/configuration. Without those, a request to `https://` cannot establish a secure connection, even if the HTTP site works.
+
+### 4. Part 1.2 asked for a 10 GiB root volume. Where in the launch settings did you set it, and how can you check the size on the running instance?
+
+During instance launch, set the root volume size in the **Configure storage** section, in the root volume's **Size (GiB)** field, before selecting **Launch instance**.
+
+To check after launch:
+
+1. In the EC2 console, select the instance and open its **Storage** tab. Follow the root device's EBS volume ID and check the volume size in the EBS console.
+2. Or connect to the Linux instance and run `lsblk` to inspect the block-device size. Run `df -h /` to check the size of the mounted root filesystem.
+
+The EC2/EBS console shows the provisioned volume size; `df -h /` reports filesystem capacity, which can differ slightly due to filesystem formatting and reserved space.
+
+---
+
+## 9. Problems and How I Solved Them
+
+### Problem 1 — The web page could not be reached
+
+**Solution:** I checked that the instance had a public IPv4 address, that its security group allowed inbound HTTP on TCP port 80, and that Apache was running. I also confirmed that I used the instance's current public IP address and an `http://` URL.
+
+### Problem 2 — SSH could not connect to the instance
+
+**Solution:** I verified that inbound SSH on TCP port 22 was allowed from my current public IP address, the instance was running and reachable, and I was using the matching private key with the correct file permissions and username for the AMI.
+
+### Problem 3 — Apache or the web page was not installed automatically
+
+**Solution:** I checked that the User Data script was entered before launch and that the instance had outbound network access to download packages. I reviewed the cloud-init output at `/var/log/cloud-init-output.log` and checked Apache's status with `sudo systemctl status httpd`.
+
+### Problem 4 — The root volume size did not match the challenge requirement
+
+**Solution:** I checked the root EBS volume size in the EC2 instance's **Storage** tab and compared it with `lsblk` and `df -h /` from the instance. The root volume size should be set to 10 GiB in **Configure storage** during launch.
+
+---
+
+## 10. Conclusion
 
 In this lab, I learned how to launch and configure virtual servers using Amazon EC2.
 
