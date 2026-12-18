@@ -9,7 +9,7 @@
 
 ## 1. DynamoDB table
 
-[Fruits table](images/01-dynamodb-table.png)
+![Fruits table](images/01-dynamodb-table.png)
 
 The `Fruits` table was created in DynamoDB with the following primary key:
 
@@ -18,7 +18,7 @@ The `Fruits` table was created in DynamoDB with the following primary key:
 
 ## 2. Table items
 
-[Items in the Fruits table](images/02-dynamodb-items.png)
+![Items in the Fruits table](images/02-dynamodb-items.png)
 
 The table was populated with the following sample items:
 
@@ -28,7 +28,7 @@ The table was populated with the following sample items:
 
 ## 3. REST API resources
 
-[API resources and methods](images/03-api-resources.png)
+![API resources and methods](images/03-api-resources.png)
 
 Created a REST API named `FruitsAPI` with these resources and methods:
 
@@ -37,25 +37,25 @@ Created a REST API named `FruitsAPI` with these resources and methods:
 
 ## 4. GET mapping template
 
-[GET mapping template](images/04-get-mapping-template.png)
+![GET mapping template](images/04-get-mapping-template.png)
 
 The GET mapping template converts the API request parameters into the JSON structure required by DynamoDB's `GetItem` operation.
 
 ## 5. POST /fruit
 
-[POST request](images/05-post-request.png)
+![POST request](images/05-post-request.png)
 
 The POST method sends fruit information to DynamoDB using the `PutItem` operation.
 
 ## 6. GET /fruit/{name}
 
-[GET request](images/06-get-request.png)
+![GET request](images/06-get-request.png)
 
 The GET method retrieves a fruit item from DynamoDB using its `Name` and `Color` values.
 
 ## 7. Stage and Invoke URL
 
-[Stage v1](images/07-stage.png)
+![Stage v1](images/07-stage.png)
 
 The API was deployed to the `v1` stage. The Invoke URL can be used to access the deployed API.
 
