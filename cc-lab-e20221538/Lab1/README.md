@@ -151,7 +151,7 @@ Created an HTML page containing the required message:
 Opened the instance's public IPv4 address in a web browser using HTTP.
 
 Verified that the page displayed the required challenge message.
-
+3
 **Screenshot:**
 
 ![Challenge Terminal Configuration](images/09-challenge-terminal.jpg)
